@@ -1,0 +1,20 @@
+Vagrant.configure("2") do |config|
+  config.vm.define "jesumore-S" do |server|
+    server.vm.box = "debian/bookworm64"
+    server.vm.box_version = "12.20250126.1"
+    server.ssh.forward_x11 = true
+    server.vm.synced_folder ".", "/vagrant", disabled: true
+    server.vm.hostname = "jesumore-S"
+    server.vm.provider "virtualbox" do |vb|
+      vb.memory = 4096
+      vb.cpus = 4
+      vb.gui = false
+      vb.customize ["modifyvm", :id, "--name", "jesumore-S"]
+      vb.customize ["modifyvm", :id, "--nested-hw-virt", "off"]
+    end
+    server.vm.provision "file", source: "srcs", destination: "/tmp/srcs"
+    server.vm.provision "file", source: "Makefile", destination: "/tmp/Makefile"
+    server.vm.provision "shell", path: "scripts/install.sh"
+    server.vm.provision "shell", path: "scripts/start.sh", run: "always"
+  end
+end
